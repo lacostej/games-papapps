@@ -18,6 +18,7 @@ const score = saved.score;
 const packs = new Map();
 let round;
 let timerId;
+let hintTimerId;
 
 document.documentElement.lang = t.code;
 document.title = t('title');
@@ -331,6 +332,17 @@ function revealHint() {
   render();
 }
 
+// The hint opens with a third of the time left, also after an early Answer.
+function hintButton(className) {
+  const opensAt = round.deadline - (ROUND_SECONDS * 1000) / 3;
+  clearTimeout(hintTimerId);
+  if (Date.now() < opensAt) {
+    const current = round;
+    hintTimerId = setTimeout(() => current === round && round.phase !== 'result' && render(), opensAt - Date.now());
+  }
+  return button(t('hint'), revealHint, className, undefined, Date.now() < opensAt || round.hint?.shape !== undefined);
+}
+
 function hintText() {
   const { best, shape } = round.hint ?? {};
   if (best === undefined) return '';
@@ -346,7 +358,7 @@ function renderNumbers() {
     return [
       target,
       el('div', { className: 'plates' }, ...round.plates.map((p) => el('span', { className: 'plate' }, String(p)))),
-      el('div', { className: 'choices' }, button(t('answer'), () => toAnswer(), 'big primary')),
+      el('div', { className: 'choices' }, hintButton('big'), button(t('answer'), () => toAnswer(), 'big primary')),
     ];
   }
   if (round.phase === 'answer') {
@@ -399,7 +411,7 @@ function renderNumbers() {
           round.error = false;
           render();
         }, '', undefined, !calc.steps.length),
-        round.timeUp ? button(t('hint'), revealHint, '', undefined, round.hint?.shape !== undefined) : '',
+        hintButton(''),
         // Disabled until a card is tapped, so a tap meant for Answer as time runs out can't announce.
         button(t('announce', { value: t.number(value) }), submitNumbers, 'primary', undefined, !round.touched),
       ),
