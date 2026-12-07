@@ -357,7 +357,8 @@ function hintText() {
 
 function renderNumbers() {
   const clue = round.phase === 'result' ? '' : hintText();
-  const target = el('div', { className: 'target' }, el('span', {}, t('target')), el('b', {}, String(round.target)), clue ? el('span', { className: 'clue' }, clue) : '');
+  // The clue line is kept while empty, so revealing a hint doesn't move the buttons.
+  const target = el('div', { className: 'target' }, el('span', {}, t('target')), el('b', {}, String(round.target)), round.phase === 'result' ? '' : el('span', { className: 'clue' }, clue));
   if (round.phase === 'think') {
     return [
       target,
@@ -405,10 +406,9 @@ function renderNumbers() {
           }, `op ${pick.op === op ? 'selected' : ''}`, undefined, pick.a === undefined),
         ),
       ),
-      stepsList(calc.steps.map(({ a, op, b, made }) => ({ a: a.value, op, b: b.value, result: made.value }))),
       el(
         'div',
-        { className: 'choices' },
+        { className: 'choices fixed' },
         button(t('undo'), () => {
           calc.undo();
           round.pick = {};
@@ -419,6 +419,7 @@ function renderNumbers() {
         // Disabled until a card is tapped, so a tap meant for Answer as time runs out can't announce.
         button(t('announce', { value: t.number(value) }), submitNumbers, 'primary', undefined, !round.touched),
       ),
+      stepsList(calc.steps.map(({ a, op, b, made }) => ({ a: a.value, op, b: b.value, result: made.value }))),
     ];
   }
   const { value, steps, best, you, computer } = round.result;

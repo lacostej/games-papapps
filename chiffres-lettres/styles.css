@@ -163,6 +163,8 @@ main {
 .hint.alert { color: var(--bad); font-weight: 600; }
 
 .choices { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+/* Equal columns: a button stays put whatever the others' labels say. */
+.choices.fixed { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; width: 100%; }
 
 /* 9 · 10 letters switch, shown before the first letter is drawn. */
 .count { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 14px; }
@@ -176,7 +178,7 @@ main {
 .target span { color: var(--muted); font-size: 13px; text-transform: uppercase; letter-spacing: 0.08em; }
 .target b { font-size: clamp(44px, 16vw, 64px); line-height: 1; font-variant-numeric: tabular-nums; }
 .target.small b { font-size: 36px; }
-.target .clue { margin-top: 6px; color: var(--ink); font-size: 15px; text-transform: none; letter-spacing: 0.04em; }
+.target .clue { min-height: 1.4em; margin-top: 6px; color: var(--ink); font-size: 15px; text-transform: none; letter-spacing: 0.04em; }
 
 .plates {
   width: 100%;
@@ -221,6 +223,8 @@ main {
 .steps li { white-space: nowrap; }
 .result .steps { grid-column: 2 / -1; justify-content: flex-start; font-size: 14px; }
 .steps:empty { display: none; }
+/* While answering, room for five steps (three lines on a phone) below the buttons, so they never move. */
+.stage > .steps { display: flex; min-height: calc(3 * 1.4em + 4px); align-content: flex-start; }
 
 .result {
   width: 100%;
