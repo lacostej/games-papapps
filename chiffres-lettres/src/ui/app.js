@@ -324,11 +324,14 @@ function renderLetters() {
 
 // Numbers -----------------------------------------------------------------------------
 
-// First tap: how close the best answer gets. Second: the shape of its last step.
+// First tap: how close the best answer gets. Second: the shape of its last step. Then one digit a tap.
 function revealHint() {
   const hint = (round.hint ??= {});
   if (hint.best === undefined) hint.best = solve(round.plates, round.target).value;
-  else hint.shape ??= hintShape(round.plates, hint.best);
+  else {
+    hint.shown = hint.digits === undefined ? 0 : hint.shown + 1;
+    Object.assign(hint, hintShape(round.plates, hint.best, hint.shown));
+  }
   render();
 }
 
@@ -340,7 +343,8 @@ function hintButton(className) {
     const current = round;
     hintTimerId = setTimeout(() => current === round && round.phase !== 'result' && render(), opensAt - Date.now());
   }
-  return button(t('hint'), revealHint, className, undefined, Date.now() < opensAt || round.hint?.shape !== undefined);
+  const used = round.hint?.digits !== undefined && round.hint.shown >= round.hint.digits;
+  return button(t('hint'), revealHint, className, undefined, Date.now() < opensAt || used);
 }
 
 function hintText() {

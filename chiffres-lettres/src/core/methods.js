@@ -107,10 +107,17 @@ export function solutions(plates, target) {
   return [...found.values()].sort((x, y) => x.ops - y.ops).map(describe);
 }
 
-// The last step of the first solution reaching `value`, digits hidden: "□□□ − □□".
-export function hintShape(plates, value) {
+// The last step of the first solution reaching `value`, digits hidden except the first `shown`,
+// revealed units first, one number after the other: "□□□ − □□", "□□0 − □□", "□□0 − □3"...
+export function hintShape(plates, value, shown = 0) {
   const [first] = solutions(plates, value);
-  return first.last.replace(/\d+/g, (n) => '□'.repeat(n.length));
+  const numbers = [...first.last.matchAll(/\d+/g)].map((m) => ({ start: m.index, end: m.index + m[0].length }));
+  const order = [];
+  for (let d = 1; order.length < numbers.reduce((a, n) => a + n.end - n.start, 0); d++)
+    for (const n of numbers) if (n.end - d >= n.start) order.push(n.end - d);
+  const open = new Set(order.slice(0, shown));
+  const shape = first.last.replace(/\d/g, (c, i) => (open.has(i) ? c : '□'));
+  return { shape, digits: order.length };
 }
 
 // The player's answer: moves by number id ([aId, op, bId], ids as in Calculation), ending on the

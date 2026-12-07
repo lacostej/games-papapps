@@ -61,6 +61,12 @@ test('a save naming a number that was never made gives no answer instead of fail
 
 test("the hint shows the first solution's last step with its digits hidden", () => {
   assert.equal(solutions(PLATES, 187)[0].last, '250 − 63');
-  assert.equal(hintShape(PLATES, 187), '□□□ − □□');
-  assert.equal(hintShape([7, 9, 4, 4, 5, 3], 171), '□□ × □');
+  assert.equal(hintShape(PLATES, 187).shape, '□□□ − □□');
+  assert.equal(hintShape([7, 9, 4, 4, 5, 3], 171).shape, '□□ × □');
+});
+
+test('each further hint reveals a digit, units first, one number after the other', () => {
+  const shapes = [0, 1, 2, 3, 4, 5].map((n) => hintShape(PLATES, 187, n).shape);
+  assert.deepEqual(shapes, ['□□□ − □□', '□□0 − □□', '□□0 − □3', '□50 − □3', '□50 − 63', '250 − 63']);
+  assert.equal(hintShape(PLATES, 187).digits, 5);
 });
